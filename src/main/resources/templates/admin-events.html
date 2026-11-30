@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isAdmin} ? 'Manage Campus Events | Smart Campus Admin' : 'Department Events | Coordinator Portal'">Manage Campus Events | Coordinator Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li>
+                <a th:href="@{/admin/events}">
+                    <span sec:authorize="hasRole('ADMIN')">Administration Hub</span>
+                    <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Coordinator Hub</span>
+                </a>
+            </li>
+            <li><a th:href="@{/}">Public Portal</a></li>
+            <li><a th:href="@{/events}">Directory</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span sec:authorize="hasRole('ADMIN')">Logged in as: <strong>Administrator</strong></span>
+            <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Logged in as: <strong>Department Coordinator</strong> (<span th:text="${userDept}">CSE</span>)</span>
+            <span>•</span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" style="background: none; border: none; color: #f87171; cursor: pointer; font-size: inherit; font-weight: 600; padding: 0;">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- BRAND HEADER BAR -->
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/admin/events}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span sec:authorize="hasRole('ADMIN')">Administrator Dashboard</span>
+                <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Coordinator Portal</span>
+            </div>
+        </a>
+
+        <ul class="main-nav-links">
+            <li><a th:href="@{/admin/events}" class="active">Manage Events</a></li>
+            <li sec:authorize="hasRole('SUPER_ADMIN')"><a th:href="@{/admin/analytics}">📊 Visual Analytics</a></li>
+            <li sec:authorize="hasRole('SUPER_ADMIN')"><a th:href="@{/admin/notifications}">✉️ Outbox</a></li>
+            <li sec:authorize="hasRole('SUPER_ADMIN')"><a th:href="@{/admin/users}">👥 Staff Accounts</a></li>
+            <li><a th:href="@{/admin/scanner}" style="color: #fde047; font-weight: 700;">★ QR Door Scanner</a></li>
+            <li><a th:href="@{/admin/events/add}">+ Add New Event</a></li>
+            <li><a th:href="@{/}">View Public Site</a></li>
+            <li>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: #fecaca;">
+                        Sign Out
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</header>
+
+<main style="padding: 40px 0 80px 0;">
+    <div class="container">
+
+        <!-- Flash messages -->
+        <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+
+        <!-- Dashboard Metrics Grid -->
+        <div class="grid grid-4 mb-3">
+            <div class="stat-card">
+                <h3>Total Events</h3>
+                <div class="number text-primary" th:text="${totalEvents}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Upcoming Scheduled</h3>
+                <div class="number text-navy" th:text="${upcomingEvents}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Registrations</h3>
+                <div class="number text-navy" th:text="${totalRegistrations}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Issued Passes</h3>
+                <div class="number text-success" th:text="${totalTickets}">0</div>
+            </div>
+        </div>
+
+        <div class="page-header">
+            <div>
+                <h1 sec:authorize="hasRole('ADMIN')">Campus Event Administration</h1>
+                <h1 sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Department Coordinator Portal</h1>
+                <p sec:authorize="hasRole('ADMIN')">Manage, schedule, and review attendee capacity across academic faculties.</p>
+                <p sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Manage, schedule, and review registrations for your academic department (<span th:text="${userDept}">CSE</span>).</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a th:href="@{/admin/scanner}" class="btn" style="background: var(--navy); border: 1px solid #334155; display: inline-flex; align-items: center; gap: 6px;">
+                    📷 Open Door Scanner
+                </a>
+                <a th:href="@{/admin/events/add}" class="btn">
+                    + Create New Event
+                </a>
+            </div>
+        </div>
+
+        <!-- Search & Filter Card (Date, Department, Type, Keyword) -->
+        <div class="filter-card">
+            <form th:action="@{/admin/events}" method="get" class="filter-grid">
+                <div class="search-input-field">
+                    <svg class="search-field-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        name="keyword"
+                        th:value="${keyword}"
+                        placeholder="Search title, venue, keyword..."
+                        aria-label="Search events"
+                        class="search-input-control">
+                </div>
+
+                <div>
+                    <input
+                        type="date"
+                        name="date"
+                        th:value="${selectedDate}"
+                        title="Filter by event date">
+                </div>
+
+                <div>
+                    <select name="department">
+                        <option value="">All Academic Departments</option>
+                        <option value="Computer Science and Engineering" th:selected="${selectedDepartment == 'Computer Science and Engineering'}">Computer Science</option>
+                        <option value="Information Technology" th:selected="${selectedDepartment == 'Information Technology'}">Information Technology</option>
+                        <option value="Electronics and Communication Engineering" th:selected="${selectedDepartment == 'Electronics and Communication Engineering'}">ECE</option>
+                        <option value="Electrical and Electronics Engineering" th:selected="${selectedDepartment == 'Electrical and Electronics Engineering'}">EEE</option>
+                        <option value="Mechanical Engineering" th:selected="${selectedDepartment == 'Mechanical Engineering'}">Mechanical</option>
+                        <option value="Civil Engineering" th:selected="${selectedDepartment == 'Civil Engineering'}">Civil</option>
+                        <option value="Artificial Intelligence and Data Science" th:selected="${selectedDepartment == 'Artificial Intelligence and Data Science'}">AI & Data Science</option>
+                        <option value="Cultural Committee" th:selected="${selectedDepartment == 'Cultural Committee'}">Cultural Committee</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select name="type">
+                        <option value="">All Formats</option>
+                        <option value="Workshop" th:selected="${selectedType == 'Workshop'}">Workshop</option>
+                        <option value="Seminar" th:selected="${selectedType == 'Seminar'}">Seminar</option>
+                        <option value="Conference" th:selected="${selectedType == 'Conference'}">Conference</option>
+                        <option value="Hackathon" th:selected="${selectedType == 'Hackathon'}">Hackathon</option>
+                        <option value="Competition" th:selected="${selectedType == 'Competition'}">Competition</option>
+                        <option value="Cultural" th:selected="${selectedType == 'Cultural'}">Cultural</option>
+                        <option value="Sports" th:selected="${selectedType == 'Sports'}">Sports</option>
+                        <option value="Other" th:selected="${selectedType == 'Other'}">Other</option>
+                    </select>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn">Filter</button>
+                    <a th:href="@{/admin/events}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Active Search & Filters Indicator -->
+        <div th:if="${!#strings.isEmpty(keyword) or !#strings.isEmpty(selectedDepartment) or !#strings.isEmpty(selectedType) or !#strings.isEmpty(selectedDate)}" class="active-filters-bar">
+            <span class="active-filters-label">Active Filter:</span>
+            <span th:if="${!#strings.isEmpty(keyword)}" class="filter-tag">
+                Keyword: "<strong th:text="${keyword}"></strong>"
+            </span>
+            <span th:if="${!#strings.isEmpty(selectedDepartment)}" class="filter-tag" th:text="${selectedDepartment}"></span>
+            <span th:if="${!#strings.isEmpty(selectedType)}" class="filter-tag" th:text="${selectedType}"></span>
+            <span th:if="${!#strings.isEmpty(selectedDate)}" class="filter-tag">
+                Date: <strong th:text="${selectedDate}"></strong>
+            </span>
+            <a th:href="@{/admin/events}" class="clear-filters-link">✕ Clear All Filters</a>
+        </div>
+
+        <!-- Events Table -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Event Title & Type</th>
+                        <th>Department</th>
+                        <th>Date & Time</th>
+                        <th>Venue</th>
+                        <th>Seat Allocation</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="event : ${events}">
+                        <td><strong th:text="${event.id}">1</strong></td>
+
+                        <td>
+                            <strong style="color: var(--navy);" th:text="${event.title}">Event Title</strong>
+                            <div class="mt-1" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <span class="badge badge-primary" th:text="${event.type}">Seminar</span>
+                                <span th:if="${event.averageRating > 0}" class="rating-badge" style="font-size: 0.72rem; padding: 1px 6px;">
+                                    ★ <span th:text="${event.averageRating}">4.8</span> (<span th:text="${event.reviewCount}">2</span>)
+                                </span>
+                            </div>
+                        </td>
+
+                        <td th:text="${event.department}">CSE</td>
+
+                        <td>
+                            <div style="font-weight: 650;" th:text="${event.date}">2026-09-10</div>
+                            <small class="text-muted" th:text="${event.time}">10:00 AM</small>
+                        </td>
+
+                        <td th:text="${event.venue}">Auditorium</td>
+
+                        <td>
+                            <div style="font-weight: 650;" th:text="${(event.capacity - event.availableSeats) + ' / ' + event.capacity + ' Booked'}">
+                                10 / 100
+                            </div>
+                            <span th:if="${event.isSoldOut()}" class="badge badge-danger">Capacity Full</span>
+                        </td>
+
+                        <td>
+                            <div class="actions" style="gap: 4px;">
+                                <a
+                                    th:href="@{/admin/events/{id}/registrations(id=${event.id})}"
+                                    class="btn btn-outline btn-sm"
+                                    title="View registered attendees">
+                                    Attendees
+                                </a>
+
+                                <a
+                                    th:href="@{/admin/events/{id}/feedback(id=${event.id})}"
+                                    class="btn btn-secondary btn-sm"
+                                    title="View attendee reviews and ratings">
+                                    Reviews
+                                </a>
+
+                                <!-- Edit allowed if Admin or Coordinator of this department -->
+                                <a
+                                    th:if="${isAdmin or (userDept != null and userDept.equalsIgnoreCase(event.department))}"
+                                    th:href="@{/admin/events/edit/{id}(id=${event.id})}"
+                                    class="btn btn-secondary btn-sm"
+                                    title="Edit event details">
+                                    Edit
+                                </a>
+                                <span
+                                    th:unless="${isAdmin or (userDept != null and userDept.equalsIgnoreCase(event.department))}"
+                                    class="badge"
+                                    style="background: #f1f5f9; color: #94a3b8; font-size: 0.72rem; padding: 5px 8px; border: 1px solid #e2e8f0;"
+                                    title="Restricted: Belongs to another academic department">
+                                    Read-Only
+                                </span>
+
+                                <!-- Delete button strictly reserved for Super Admin -->
+                                <form
+                                    th:if="${isAdmin}"
+                                    th:action="@{/admin/events/delete/{id}(id=${event.id})}"
+                                    method="post"
+                                    style="display: inline;">
+                                    <button
+                                        type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Permanently remove this event and its registered attendees?');">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(events)}">
+                        <td colspan="7" class="empty-state">
+                            <h3>No Events Found</h3>
+                            <p>No campus events match your search criteria.</p>
+                            <br>
+                            <a th:href="@{/admin/events/add}" class="btn">+ Create Campus Event</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Coordinator Access & Role-Based Scope Directory (Collegiate Governance) -->
+        <div class="card mt-4" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; box-shadow: var(--shadow-sm); margin-top: 32px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px;">
+                <div>
+                    <h3 style="font-family: 'Cinzel', Georgia, serif; color: var(--navy); margin: 0; font-size: 1.25rem;">
+                        🏛️ Department Coordinator Governance & Access Matrix
+                    </h3>
+                    <p style="margin: 4px 0 0 0; color: #64748b; font-size: 0.88rem;">
+                        Active faculty allocations, role hierarchy, and operational scope boundaries.
+                    </p>
+                </div>
+                <div>
+                    <span th:if="${isAdmin}" class="badge" style="background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-weight: 600; padding: 6px 12px;">
+                        👑 Super Admin Mode
+                    </span>
+                    <span th:if="${isCoordinator}" class="badge" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-weight: 600; padding: 6px 12px;">
+                        🎯 Department Coordinator (<span th:text="${userDept}">CSE</span>)
+                    </span>
+                </div>
+            </div>
+
+            <div class="table-wrapper" style="box-shadow: none; border: 1px solid #e2e8f0;">
+                <table style="font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: #f8fafc;">
+                            <th>System Username</th>
+                            <th>Designated Faculty / Department</th>
+                            <th>Assigned Security Role</th>
+                            <th>Scope & Operational Boundary</th>
+                            <th>Delete Authority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="coord : ${coordinators}">
+                            <td>
+                                <strong style="color: var(--navy); font-family: monospace;" th:text="${coord.username}">cse.coordinator</strong>
+                            </td>
+                            <td>
+                                <span th:text="${coord.department != null ? coord.department : 'All Departments (Campus-wide)'}"></span>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${#strings.contains(coord.role, 'ADMIN') ? 'badge-primary' : 'badge-secondary'}"
+                                      th:text="${coord.role.replace('ROLE_', '')}">
+                                    COORDINATOR
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${#strings.contains(coord.role, 'ADMIN')}" style="color: #047857; font-weight: 600;">
+                                    Full Administrative & Cross-Department Authority
+                                </span>
+                                <span th:unless="${#strings.contains(coord.role, 'ADMIN')}" style="color: #475569;">
+                                    Scoped strictly to <strong th:text="${coord.department}">Dept</strong> events & check-in
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${coord.canDelete}" class="badge badge-success" style="font-size: 0.75rem;">Permitted</span>
+                                <span th:unless="${coord.canDelete}" class="badge badge-danger" style="font-size: 0.75rem;">Restricted (Admin Only)</span>
+                            </td>
+                            <td>
+                                <span style="display: inline-flex; align-items: center; gap: 5px; color: #16a34a; font-weight: 600; font-size: 0.82rem;">
+                                    ● Active
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- COLLEGIATE FOOTER -->
+<footer class="university-footer">
+    <div class="container">
+        <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+            <span>© 2026 Smart Campus University. All rights reserved.</span>
+            <span>Department of Computer Science & Engineering</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

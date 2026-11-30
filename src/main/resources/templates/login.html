@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Smart Campus University</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .demo-pill-btn {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 600;
+            color: #334155;
+        }
+        .demo-pill-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li><a th:href="@{/}">Home</a></li>
+            <li><a th:href="@{/events}">Events</a></li>
+            <li><a th:href="@{/my-registrations}">Student Passes</a></li>
+            <li><a th:href="@{/register}">Register</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span>Vel Tech Rangarajan Dr. Sagunthala R&D Institute</span>
+            <span>•</span>
+            <span>IT Support: +91 80 2345 6789</span>
+        </div>
+    </div>
+</div>
+
+<!-- BRAND HEADER BAR -->
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span>Academic & Event Portal</span>
+            </div>
+        </a>
+
+        <div class="header-nav-group">
+            <ul class="main-nav-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/events}">All Events</a></li>
+                <li><a th:href="@{/my-registrations}">My Tickets</a></li>
+                <li><a th:href="@{/register}">Register</a></li>
+                <li><a th:href="@{/login}" class="active">Sign In</a></li>
+            </ul>
+
+            <form th:action="@{/events}" method="get" class="header-search-form" role="search">
+                <div class="header-search-box">
+                    <svg class="header-search-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        name="keyword"
+                        placeholder="Search events..."
+                        aria-label="Search campus events"
+                        class="header-search-input"
+                        autocomplete="off">
+                </div>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- ANNOUNCEMENT TICKER -->
+<div class="announcement-marquee">
+    <div class="container marquee-content">
+        <span class="marquee-badge">Unified Authentication:</span>
+        <span>Students, faculty coordinators, and campus administrators log in here with their registered username or university email.</span>
+    </div>
+</div>
+
+<main style="padding: 45px 0 80px 0;">
+    <div class="container" style="max-width: 520px; margin: 0 auto;">
+
+        <div class="card login-card" style="padding: 34px; box-shadow: var(--shadow);">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <div class="brand-logo-badge" style="display: inline-flex; margin-bottom: 12px; padding: 8px 14px;">EDU</div>
+                <h2 style="color: var(--navy); font-size: 1.55rem; margin-bottom: 6px;">Campus Portal Sign In</h2>
+                <p class="text-muted" style="font-size: 0.88rem;">Enter your university username or email address</p>
+            </div>
+
+            <!-- Registration Success Alert -->
+            <div th:if="${registeredSuccess}" class="success" style="margin-bottom: 18px; padding: 12px 16px; border-radius: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; font-size: 0.9rem;" role="alert">
+                ✓ <span th:text="${registeredSuccess}">Account registered successfully! Please log in.</span>
+            </div>
+
+            <!-- Login Error Alert -->
+            <div th:if="${param.error}" class="error" style="margin-bottom: 18px; padding: 12px 16px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.9rem;" role="alert">
+                ⚠️ Invalid username, email, or password. Please verify your credentials.
+            </div>
+
+            <!-- Logout Message Alert -->
+            <div th:if="${param.logout}" class="success" style="margin-bottom: 18px; padding: 12px 16px; border-radius: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; font-size: 0.9rem;" role="alert">
+                You have been signed out successfully.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="username" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Username or Email</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="e.g. hithesh or admin"
+                        autocomplete="username"
+                        required
+                        autofocus
+                        style="width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label for="password" style="font-weight: 600; font-size: 0.9rem; color: var(--navy);">Password</label>
+                        <a th:href="@{/register}" style="font-size: 0.8rem; color: var(--primary);">Need an account?</a>
+                    </div>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter password"
+                        autocomplete="current-password"
+                        required
+                        style="width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; padding: 12px; font-size: 1rem; font-weight: 600; margin-top: 4px; border-radius: var(--radius-sm);">
+                    Sign In to Portal →
+                </button>
+
+            </form>
+
+            <div th:if="${showDemoLogins}" style="margin-top: 24px; padding: 14px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem; color: var(--text-muted);">
+                <strong style="color: var(--navy); display: block; margin-bottom: 4px;">Development Environment Notice</strong>
+                <span>Use your local environment credentials configured for student, coordinator, or super-admin accounts.</span>
+            </div>
+
+            <!-- Registration Footer Link -->
+            <div style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-muted);">
+                New student or attendee? 
+                <a th:href="@{/register}" style="color: var(--primary); font-weight: 600; text-decoration: underline;">Create New Account</a>
+            </div>
+
+        </div>
+
+    </div>
+</main>
+
+<!-- COLLEGIATE FOOTER -->
+<footer class="university-footer">
+    <div class="container">
+        <div class="footer-bottom">
+            <span>© 2026 Smart Campus University. All rights reserved.</span>
+            <span>Identity & Access Governance Service</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

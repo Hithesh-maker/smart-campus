@@ -1,0 +1,8 @@
+target/
+.git/
+.mvn/wrapper/*.log
+scratch/
+*.db
+.env
+.env.*
+!.env.example

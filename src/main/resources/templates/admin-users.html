@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Account Provisioning | Smart Campus Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li><a th:href="@{/admin/events}">Administration Hub</a></li>
+            <li><a th:href="@{/admin/analytics}">Visual Analytics</a></li>
+            <li><a th:href="@{/admin/notifications}">Outbox</a></li>
+            <li><a th:href="@{/}">Public Portal</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span>Super Administrator Governance</span>
+            <span>•</span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" style="background: none; border: none; color: #f87171; cursor: pointer; font-size: inherit; font-weight: 600; padding: 0;">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/admin/events}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span>Staff &amp; Coordinator Provisioning</span>
+            </div>
+        </a>
+        <ul class="main-nav-links">
+            <li><a th:href="@{/admin/events}">Manage Events</a></li>
+            <li><a th:href="@{/admin/users}" class="active">Staff Accounts</a></li>
+            <li><a th:href="@{/admin/analytics}">Visual Analytics</a></li>
+            <li><a th:href="@{/admin/notifications}">Outbox</a></li>
+        </ul>
+    </div>
+</header>
+
+<main style="padding: 40px 0 80px 0;">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Staff &amp; Coordinator Account Governance</h1>
+                <p>Only authorized Super Administrators can create faculty coordinator and administrator accounts.</p>
+            </div>
+            <a th:href="@{/admin/events}" class="btn btn-outline">← Back to Events</a>
+        </div>
+
+        <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+        <div class="card" style="padding: 28px; margin-bottom: 32px;">
+            <h2 style="font-size: 1.2rem; color: var(--navy); margin-bottom: 16px;">Provision New Staff Account</h2>
+            <form th:action="@{/admin/users/create}" th:object="${staffForm}" method="post">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}" />
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" th:field="*{fullName}" required>
+                        <div th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Institutional Email *</label>
+                        <input type="email" id="email" th:field="*{email}" required>
+                        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error"></div>
+                    </div>
+                </div>
+                <div class="grid grid-3">
+                    <div class="form-group">
+                        <label for="username">Username *</label>
+                        <input type="text" id="username" th:field="*{username}" required>
+                        <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="role">Security Role *</label>
+                        <select id="role" th:field="*{role}" required>
+                            <option value="ROLE_COORDINATOR">Department Coordinator</option>
+                            <option value="ROLE_ADMIN">Campus Administrator</option>
+                            <option value="ROLE_SUPER_ADMIN">Super Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Assigned Department *</label>
+                        <input type="text" id="department" th:field="*{department}" placeholder="e.g. Computer Science and Engineering" required>
+                        <div th:if="${#fields.hasErrors('department')}" th:errors="*{department}" class="error"></div>
+                    </div>
+                </div>
+                <div class="grid grid-3">
+                    <div class="form-group">
+                        <label for="registerNumber">Faculty / Employee ID</label>
+                        <input type="text" id="registerNumber" th:field="*{registerNumber}" placeholder="e.g. FAC-104">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Temporary Password (min 8 chars) *</label>
+                        <input type="password" id="password" th:field="*{password}" required>
+                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password *</label>
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" required>
+                        <div th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="error"></div>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Create Staff Account</button>
+            </form>
+        </div>
+
+        <div class="card" style="padding: 24px;">
+            <h2 style="font-size: 1.2rem; color: var(--navy); margin-bottom: 14px;">Active Staff Directory</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="coord : ${coordinators}">
+                        <td><strong th:text="${coord.username}">username</strong></td>
+                        <td th:text="${coord.name}">Name</td>
+                        <td th:text="${coord.email}">email</td>
+                        <td th:text="${coord.department}">Department</td>
+                        <td><span class="badge badge-primary" th:text="${coord.role}">ROLE_COORDINATOR</span></td>
+                        <td th:text="${coord.status}">ACTIVE</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

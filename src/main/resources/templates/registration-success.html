@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Pass Issued | Smart Campus University</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li><a th:href="@{/}">Home</a></li>
+            <li><a th:href="@{/events}">Events</a></li>
+            <li><a th:href="@{/my-registrations}">Student Passes</a></li>
+            <li><a th:href="@{/login}">Staff / Coordinator</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span>Official Admission Document</span>
+            <span>•</span>
+            <span>Helpdesk: +91 80 2345 6789</span>
+        </div>
+    </div>
+</div>
+
+<!-- BRAND HEADER BAR -->
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span>University Event Portal</span>
+            </div>
+        </a>
+
+        <div class="header-nav-group">
+            <ul class="main-nav-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/events}">All Events</a></li>
+                <li><a th:href="@{/my-registrations}">My Tickets</a></li>
+                <li><a th:href="@{/login}">Faculty / Admin</a></li>
+            </ul>
+
+            <!-- Working Collegiate Header Search (from Photo) -->
+            <form th:action="@{/events}" method="get" class="header-search-form" role="search">
+                <div class="header-search-box">
+                    <svg class="header-search-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        name="keyword"
+                        placeholder="Search events..."
+                        aria-label="Search campus events"
+                        class="header-search-input"
+                        autocomplete="off">
+                </div>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- ANNOUNCEMENT TICKER -->
+<div class="announcement-marquee">
+    <div class="container marquee-content">
+        <span class="marquee-badge">Admission Pass Issued:</span>
+        <span>Your digital token has been recorded in the campus event registry. Please save or print your pass.</span>
+        <span class="marquee-bullet">•</span>
+        <span>Admission is granted upon barcode or Token ID verification at the campus entry gates.</span>
+    </div>
+</div>
+
+<main style="padding: 40px 0 80px 0;">
+    <div class="container">
+
+        <div style="text-align: center; margin-bottom: 30px;">
+            <span class="badge badge-success" style="font-size: 0.95rem; padding: 6px 18px;">
+                ✓ Admission Pass Confirmed
+            </span>
+            <h1 class="mt-1" style="font-size: 2.1rem; color: var(--navy); font-weight: 850;">
+                Official Student Event Pass
+            </h1>
+            <p class="text-muted" style="font-size: 0.95rem;">
+                Present this digital pass or printed copy at the entrance for barcode verification.
+            </p>
+        </div>
+
+        <!-- Ticket Pass -->
+        <div class="ticket-container">
+            <div class="ticket-pass">
+
+                <div class="ticket-header">
+                    <div>
+                        <span class="ticket-badge" th:text="${event != null ? event.type : 'CAMPUS EVENT'}">
+                            WORKSHOP
+                        </span>
+                        <h2 class="mt-1" th:text="${event != null ? event.title : 'Campus Event'}">
+                            Event Title
+                        </h2>
+                    </div>
+                    <div style="text-align: right;">
+                        <small style="opacity: 0.85; font-size: 0.72rem; text-transform: uppercase;">Token ID</small>
+                        <div style="font-weight: 850; font-size: 1.15rem; color: #fecaca;" th:text="${'#SC-' + (registered != null ? registered.id : '101')}">
+                            #SC-101
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ticket-body">
+                    <div class="ticket-info-grid">
+
+                        <div class="ticket-info-item">
+                            <label>Attendee Name</label>
+                            <div class="val" th:text="${registered != null ? registered.studentName : 'Student Name'}">
+                                Student Name
+                            </div>
+                        </div>
+
+                        <div class="ticket-info-item">
+                            <label>Registered Email</label>
+                            <div class="val" th:text="${registered != null ? registered.email : 'student@campus.edu'}">
+                                student@campus.edu
+                            </div>
+                        </div>
+
+                        <div class="ticket-info-item">
+                            <label>Academic Department</label>
+                            <div class="val" th:text="${registered != null ? registered.department : 'CSE'}">
+                                CSE
+                            </div>
+                        </div>
+
+                        <div class="ticket-info-item">
+                            <label>Pass Allocation</label>
+                            <div class="val">
+                                <span class="badge badge-primary" th:text="${(registered != null ? registered.tickets : 1) + ' Confirmed Seat(s)'}">
+                                    1 Confirmed Seat(s)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-info-item" th:if="${event != null}">
+                            <label>Scheduled Date & Time</label>
+                            <div class="val" th:text="${event.date + ' @ ' + event.time}">
+                                2026-10-10 @ 10:00 AM
+                            </div>
+                        </div>
+
+                        <div class="ticket-info-item" th:if="${event != null}">
+                            <label>Campus Venue</label>
+                            <div class="val" th:text="${event.venue}">
+                                Main Auditorium
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="ticket-stub" style="display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: #ffffff; border-top: 2px dashed #cbd5e1;">
+                    <div>
+                        <strong style="color: var(--navy); font-size: 0.95rem; display: block; margin-bottom: 2px;">Educare Smart Campus</strong>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 6px 0;">
+                            Pass Code: <strong style="color: var(--crimson); font-family: monospace; font-size: 0.9rem;" th:text="${registered.token}">SC-E1-XXXX</strong>
+                        </p>
+                        <span class="badge badge-success" style="font-size: 0.72rem; padding: 2px 8px;">✓ Door Fast-Track Enabled</span>
+                        <span th:if="${registered.paymentId != null}" class="badge badge-primary" style="font-size: 0.72rem; padding: 2px 8px;" th:text="${'Receipt: ' + registered.paymentId}">Receipt ID</span>
+                    </div>
+                    <div style="text-align: center;">
+                        <img th:if="${qrCodeBase64 != null}" th:src="${qrCodeBase64}" alt="QR Entry Code" style="width: 90px; height: 90px; border-radius: 6px; border: 1px solid #e2e8f0; display: block; margin: 0 auto 4px auto;" />
+                        <small style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">SCAN AT ENTRY</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="actions mt-3" style="justify-content: center; flex-wrap: wrap; gap: 10px;">
+                <a th:href="@{/registrations/{id}/pdf(id=${registered.id})}" target="_blank" class="btn" style="background: var(--navy); color: #fff; display: inline-flex; align-items: center; gap: 6px;">
+                    📄 Download Official PDF Ticket
+                </a>
+
+                <a th:href="@{/registrations/{id}/badge(id=${registered.id})}" target="_blank" class="btn" style="background: #991b1b; color: #fff; display: inline-flex; align-items: center; gap: 6px;">
+                    🏷️ Print Conference Badge
+                </a>
+
+                <a th:if="${registered != null}"
+                   th:href="@{https://api.whatsapp.com/send(text=${'🎟️ Smart Campus Pass: ' + (event != null ? event.title : 'Event') + ' | Token: ' + registered.token + ' | Venue: ' + (event != null ? event.venue : 'Campus') + ' | Date: ' + (event != null ? event.date : '')})}"
+                   target="_blank"
+                   class="btn"
+                   style="background: #16a34a; color: #ffffff; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+                    💬 Share Pass on WhatsApp
+                </a>
+
+                <a th:if="${googleCalendarUrl != null}" th:href="${googleCalendarUrl}" target="_blank" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
+                    📅 Add to Google Calendar
+                </a>
+
+                <a th:if="${event != null}" th:href="@{/events/{id}/calendar.ics(id=${event.id})}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
+                    📥 Download .ICS
+                </a>
+
+                <a
+                    th:if="${registered}"
+                    th:href="@{/my-registrations}"
+                    class="btn btn-outline">
+                    View My Bookings
+                </a>
+
+                <a th:href="@{/events}" class="btn btn-outline">
+                    Browse More Events
+                </a>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- COLLEGIATE FOOTER -->
+<footer class="university-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+                    <div class="brand-logo-badge" style="padding: 6px 10px; font-size: 0.95rem;">EDU</div>
+                    <strong style="color: #ffffff; font-size: 1.1rem;">Smart Campus</strong>
+                </div>
+                <p style="font-size: 0.85rem; line-height: 1.6; margin-bottom: 14px;">
+                    Department of Computer Science & Engineering<br>
+                    Smart Campus University Center, Innovation Block<br>
+                    Bengaluru, Karnataka, India
+                </p>
+                <p style="font-size: 0.82rem; color: #64748b;">
+                    Admissions & Helpdesk: +91 80 2345 6789
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Navigation</h4>
+                <ul class="footer-links">
+                    <li><a th:href="@{/}">Campus Home</a></li>
+                    <li><a th:href="@{/events}">Event Directory</a></li>
+                    <li><a th:href="@{/my-registrations}">My Student Passes</a></li>
+                    <li><a th:href="@{/login}">Faculty / Admin Sign In</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Academic Faculties</h4>
+                <ul class="footer-links">
+                    <li><a th:href="@{/events?department=Computer+Science+and+Engineering}">Computer Science & Engg</a></li>
+                    <li><a th:href="@{/events?department=Information+Technology}">Information Technology</a></li>
+                    <li><a th:href="@{/events?department=Electronics+and+Communication+Engineering}">Electronics & Comm</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Student Project Initiative</h4>
+                <p style="font-size: 0.84rem; line-height: 1.6; color: #94a3b8; margin-bottom: 10px;">
+                    Designed and engineered by Computer Science students as part of the Full Stack Development curriculum.
+                </p>
+                <div style="background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 6px; font-size: 0.78rem; color: #cbd5e1;">
+                    🔒 Secured with Spring Security 6 & BCrypt Encryption
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 Smart Campus University. All rights reserved.</span>
+            <span>Academic Management & Event Ticketing Portal</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

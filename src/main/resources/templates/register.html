@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student & Member Registration | Smart Campus University</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .register-container {
+            max-width: 580px;
+            margin: 0 auto;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li><a th:href="@{/}">Home</a></li>
+            <li><a th:href="@{/events}">Events</a></li>
+            <li><a th:href="@{/my-registrations}">Student Passes</a></li>
+            <li><a th:href="@{/login}">Portal Login</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span>Vel Tech Rangarajan Dr. Sagunthala R&D Institute</span>
+            <span>•</span>
+            <span>IT Helpdesk: +91 80 2345 6789</span>
+        </div>
+    </div>
+</div>
+
+<!-- BRAND HEADER BAR -->
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span>Academic Credentials & Ticketing</span>
+            </div>
+        </a>
+
+        <div class="header-nav-group">
+            <ul class="main-nav-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/events}">All Events</a></li>
+                <li><a th:href="@{/my-registrations}">My Tickets</a></li>
+                <li><a th:href="@{/login}">Sign In</a></li>
+            </ul>
+
+            <form th:action="@{/events}" method="get" class="header-search-form" role="search">
+                <div class="header-search-box">
+                    <svg class="header-search-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        name="keyword"
+                        placeholder="Search events..."
+                        aria-label="Search campus events"
+                        class="header-search-input"
+                        autocomplete="off">
+                </div>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- ANNOUNCEMENT TICKER -->
+<div class="announcement-marquee">
+    <div class="container marquee-content">
+        <span class="marquee-badge">Academic Portal:</span>
+        <span>Register with your university roll number to reserve event seats, access instant WhatsApp passes, and download verifiable certificates.</span>
+    </div>
+</div>
+
+<main style="padding: 40px 0 70px 0;">
+    <div class="container register-container">
+
+        <div class="card" style="padding: 32px; box-shadow: var(--shadow);">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <div class="brand-logo-badge" style="display: inline-flex; margin-bottom: 12px; padding: 8px 14px;">EDU</div>
+                <h2 style="color: var(--navy); font-size: 1.6rem; margin-bottom: 6px;">Create Campus Account</h2>
+                <p class="text-muted" style="font-size: 0.9rem;">Join the university event ticketing and credentials network</p>
+            </div>
+
+            <!-- Error Notification -->
+            <div th:if="${errorMessage}" class="error" style="margin-bottom: 20px; padding: 12px 16px; border-radius: 6px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.9rem;">
+                <strong>Registration Error:</strong> <span th:text="${errorMessage}">Error message</span>
+            </div>
+
+            <form th:action="@{/register}" th:object="${user}" method="post">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}" />
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="fullName" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Full Name *</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        th:field="*{fullName}"
+                        placeholder="e.g. E. Hithesh"
+                        required
+                        style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                    <p th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" style="color: #b91c1c; font-size: 0.8rem; margin-top: 4px;"></p>
+                </div>
+
+                <div class="form-row" style="margin-bottom: 16px;">
+                    <div class="form-group">
+                        <label for="email" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Campus / Email Address *</label>
+                        <input
+                            type="email"
+                            id="email"
+                            th:field="*{email}"
+                            placeholder="student@veltech.edu.in"
+                            required
+                            style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color: #b91c1c; font-size: 0.8rem; margin-top: 4px;"></p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerNumber" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Roll / Register No. *</label>
+                        <input
+                            type="text"
+                            id="registerNumber"
+                            th:field="*{registerNumber}"
+                            placeholder="e.g. 23UECS0209"
+                            required
+                            style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-bottom: 16px;">
+                    <div class="form-group">
+                        <label for="department" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Academic Department *</label>
+                        <select
+                            id="department"
+                            th:field="*{department}"
+                            required
+                            style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; background: #fff;">
+                            <option value="Computer Science and Engineering">Computer Science & Engg</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Electronics and Communication Engineering">Electronics & Communication</option>
+                            <option value="Electrical and Electronics Engineering">Electrical & Electronics</option>
+                            <option value="Mechanical Engineering">Mechanical Engineering</option>
+                            <option value="Civil Engineering">Civil Engineering</option>
+                            <option value="Artificial Intelligence and Data Science">AI & Data Science</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Username *</label>
+                        <input
+                            type="text"
+                            id="username"
+                            th:field="*{username}"
+                            placeholder="e.g. hithesh"
+                            required
+                            style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                        <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" style="color: #b91c1c; font-size: 0.8rem; margin-top: 4px;"></p>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="password" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Password *</label>
+                        <input
+                            type="password"
+                            id="password"
+                            th:field="*{password}"
+                            placeholder="Min. 6 characters"
+                            required
+                            style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: var(--navy);">Confirm Password *</label>
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            th:field="*{confirmPassword}"
+                            placeholder="Re-enter password"
+                            required
+                            style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem;">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; padding: 12px; font-size: 1rem; font-weight: 600; border-radius: var(--radius-sm); margin-top: 8px;">
+                    Register Student Account →
+                </button>
+
+            </form>
+
+            <div style="text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--text-muted);">
+                Already have a campus account? 
+                <a th:href="@{/login}" style="color: var(--primary); font-weight: 600; text-decoration: underline;">Sign In to Portal</a>
+            </div>
+
+        </div>
+
+    </div>
+</main>
+
+<!-- COLLEGIATE FOOTER -->
+<footer class="university-footer">
+    <div class="container">
+        <div class="footer-bottom">
+            <span>© 2026 Smart Campus University. All rights reserved.</span>
+            <span>Student Registration & Identity Service</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

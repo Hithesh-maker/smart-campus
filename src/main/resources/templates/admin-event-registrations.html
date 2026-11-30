@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Attendee Roster | Coordinator Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li>
+                <a th:href="@{/admin/events}">
+                    <span sec:authorize="hasRole('ADMIN')">Administration Hub</span>
+                    <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Coordinator Hub</span>
+                </a>
+            </li>
+            <li><a th:href="@{/}">Public Portal</a></li>
+            <li><a th:href="@{/events}">Directory</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span sec:authorize="hasRole('ADMIN')">Logged in as: <strong>Administrator</strong></span>
+            <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Logged in as: <strong>Department Coordinator</strong></span>
+            <span>•</span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" style="background: none; border: none; color: #f87171; cursor: pointer; font-size: inherit; font-weight: 600; padding: 0;">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- BRAND HEADER BAR -->
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/admin/events}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span sec:authorize="hasRole('ADMIN')">Administrator Dashboard</span>
+                <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Coordinator Portal</span>
+            </div>
+        </a>
+
+        <ul class="main-nav-links">
+            <li><a th:href="@{/admin/events}" class="active">Manage Events</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/analytics}">📊 Visual Analytics</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/notifications}">✉️ Outbox</a></li>
+            <li><a th:href="@{/admin/scanner}" style="color: #fde047; font-weight: 700;">★ QR Door Scanner</a></li>
+            <li><a th:href="@{/admin/events/add}">+ Add New Event</a></li>
+            <li><a th:href="@{/}">View Public Site</a></li>
+            <li>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: #fecaca;">
+                        Sign Out
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</header>
+
+<main style="padding: 40px 0 80px 0;">
+    <div class="container">
+
+        <!-- Flash messages -->
+        <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+        <div class="page-header">
+            <div>
+                <h1>Event Attendees & Admission Roster</h1>
+                <p>Track registered student headcounts, venue seat usage, and export CSV attendance sheets.</p>
+            </div>
+
+            <div class="actions">
+                <button type="button" onclick="document.getElementById('bulkUploadModal').style.display='flex';" class="btn" style="background-color: var(--primary); display: inline-flex; align-items: center; gap: 6px;">
+                    📤 Bulk Enroll (CSV)
+                </button>
+                <a th:href="@{/admin/scanner}" class="btn" style="background: var(--navy); border: 1px solid #334155; display: inline-flex; align-items: center; gap: 6px;">
+                    📷 Launch QR Scanner
+                </a>
+                <a th:href="@{/admin/events/{id}/export-csv(id=${event.id})}" class="btn" style="background-color: var(--success);">
+                    📥 Download Attendance CSV
+                </a>
+                <a th:href="@{/admin/events}" class="btn btn-secondary">
+                    ← Back to Events
+                </a>
+            </div>
+        </div>
+
+        <!-- Event Overview Card -->
+        <div class="card mb-3" style="border-left: 4px solid var(--primary);">
+            <div class="card-body" style="padding: 22px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="badge badge-primary" th:text="${event.type}">Workshop</span>
+                        <h2 th:text="${event.title}" style="font-size: 1.3rem; color: var(--navy);">Event Title</h2>
+                    </div>
+                    <span class="seats-badge seats-available" th:text="${(event.capacity - totalTickets) + ' Seats Remaining'}">
+                        45 Seats Remaining
+                    </span>
+                </div>
+
+                <div class="grid grid-3" style="font-size: 0.88rem; color: var(--navy-muted);">
+                    <div><strong>Faculty:</strong> <span th:text="${event.department}">CSE</span></div>
+                    <div><strong>Date & Time:</strong> <span th:text="${event.date + ' @ ' + event.time}">2026-10-10</span></div>
+                    <div><strong>Venue:</strong> <span th:text="${event.venue}">Auditorium</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="grid grid-3 mb-3">
+            <div class="stat-card">
+                <h3>Total Reserved Passes</h3>
+                <div class="number text-primary" th:text="${totalTickets}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Unique Student Attendees</h3>
+                <div class="number text-navy" th:text="${registrationCount}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Venue Seats Remaining</h3>
+                <div class="number" th:classappend="${(event.capacity - totalTickets) le 5 ? 'text-danger' : 'text-success'}" th:text="${event.capacity - totalTickets}">
+                    0
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendees Table -->
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <h2 style="font-size: 1.15rem; color: var(--navy); margin: 0;">Enrolled Students Roster</h2>
+                    <span class="badge badge-navy" th:text="${#lists.size(registrations) + ' Total Records'}"></span>
+                </div>
+
+                <!-- Instant Roster Search Bar -->
+                <div class="search-input-field" style="max-width: 280px;" th:if="${!#lists.isEmpty(registrations)}">
+                    <svg class="search-field-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        id="rosterSearchInput"
+                        onkeyup="filterRoster()"
+                        placeholder="Filter by name, email, token..."
+                        aria-label="Filter attendee records"
+                        class="search-input-control"
+                        style="padding-top: 7px; padding-bottom: 7px; font-size: 0.85rem;">
+                </div>
+            </div>
+
+            <div class="card-body" style="padding: 0;">
+
+                <div class="empty-state" th:if="${#lists.isEmpty(registrations)}">
+                    <h3>No Attendees Enrolled</h3>
+                    <p>No students have reserved tickets for this event yet.</p>
+                </div>
+
+                <div class="table-wrapper" th:if="${!#lists.isEmpty(registrations)}" style="border: none; border-radius: 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>College Email</th>
+                                <th>Department</th>
+                                <th>Passes</th>
+                                <th>Status</th>
+                                <th>Enrolled Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="rosterTableBody">
+                            <tr th:each="registration, stat : ${registrations}">
+                                <td th:text="${stat.count}">1</td>
+
+                                <td>
+                                    <strong style="color: var(--navy);" th:text="${registration.studentName}">Student Name</strong>
+                                </td>
+
+                                <td th:text="${registration.email}">student@example.com</td>
+
+                                <td>
+                                    <span class="badge badge-primary" th:text="${registration.department}">CSE</span>
+                                </td>
+
+                                <td>
+                                    <span class="badge badge-navy" th:text="${registration.tickets + ' Pass(es)'}">1</span>
+                                </td>
+
+                                <td>
+                                    <span th:if="${registration.status == null or registration.status == 'CONFIRMED'}" class="badge badge-success">
+                                        ✓ Confirmed
+                                    </span>
+                                    <span th:if="${registration.status == 'CHECKED_IN'}" class="badge badge-primary" style="background: #1e40af;">
+                                        🎟 Checked In
+                                    </span>
+                                    <span th:if="${registration.status == 'WAITLISTED'}" class="badge badge-warning" style="background: #b45309; color: #fff;" th:text="${'⏳ Waitlist #' + (registration.waitlistPosition != null ? registration.waitlistPosition : 1)}">
+                                        ⏳ Waitlisted
+                                    </span>
+                                    <span th:if="${registration.status == 'CANCELLED'}" class="badge badge-danger">
+                                        Cancelled
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <small class="text-muted" th:text="${registration.registeredAt != null ? #temporals.format(registration.registeredAt, 'yyyy-MM-dd HH:mm') : 'N/A'}">
+                                        2026-09-17 10:00
+                                    </small>
+                                </td>
+
+                                <td>
+                                    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                                        <!-- Check-In Toggle -->
+                                        <form
+                                            th:if="${registration.status == null or registration.status == 'CONFIRMED' or registration.status == 'CHECKED_IN'}"
+                                            th:action="@{/admin/registrations/{id}/toggle-checkin(id=${registration.id})}"
+                                            method="post"
+                                            style="display: inline;">
+                                            <input type="hidden" name="eventId" th:value="${event.id}">
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm"
+                                                th:style="${registration.status == 'CHECKED_IN'} ? 'background: #64748b; color: #fff; padding: 4px 8px; font-size: 0.74rem;' : 'background: #059669; color: #fff; padding: 4px 8px; font-size: 0.74rem;'"
+                                                th:text="${registration.status == 'CHECKED_IN' ? 'Undo Check-In' : 'Mark Check-In'}">
+                                                Mark Check-In
+                                            </button>
+                                        </form>
+
+                                        <!-- Printable Conference Badge (Lanyard) -->
+                                        <a
+                                            th:href="@{/registrations/{id}/badge(id=${registration.id})}"
+                                            target="_blank"
+                                            class="btn btn-secondary btn-sm"
+                                            style="padding: 4px 8px; font-size: 0.74rem;"
+                                            title="Print Conference Badge (Lanyard)">
+                                            🏷️ Badge
+                                        </a>
+
+                                        <!-- Revoke -->
+                                        <form
+                                            th:if="${registration.status == null or registration.status == 'CONFIRMED' or registration.status == 'WAITLISTED' or registration.status == 'CHECKED_IN'}"
+                                            th:action="@{/admin/events/{eventId}/registrations/delete/{registrationId}(eventId=${event.id}, registrationId=${registration.id})}"
+                                            method="post"
+                                            style="display: inline;">
+                                            <button
+                                                type="submit"
+                                                class="btn btn-secondary btn-sm"
+                                                style="color: var(--danger); border-color: #fecaca; padding: 4px 8px; font-size: 0.74rem;"
+                                                onclick="return confirm('Revoke this attendee registration? If waitlisted students exist, the earliest will be auto-promoted.');">
+                                                Revoke
+                                            </button>
+                                        </form>
+
+                                        <span th:if="${registration.status == 'CANCELLED'}" class="text-muted" style="font-size: 0.8rem;">
+                                            Revoked
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- Bulk Upload CSV Modal Dialog -->
+<div id="bulkUploadModal" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);" onclick="if(event.target === this) this.style.display='none';">
+    <div style="background: #ffffff; border-radius: 12px; width: 90%; max-width: 520px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid #cbd5e1; animation: modalFadeIn 0.2s ease-out;">
+        <div style="background: #0f172a; color: #ffffff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; font-size: 1.1rem; color: #ffffff;">📥 Bulk Enroll Students via CSV</h3>
+            <button type="button" onclick="document.getElementById('bulkUploadModal').style.display='none';" style="background: none; border: none; color: #ffffff; font-size: 1.4rem; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
+        <form th:action="@{/admin/events/{eventId}/registrations/bulk-upload(eventId=${event.id})}" method="post" enctype="multipart/form-data" style="padding: 24px;">
+            <p style="font-size: 0.88rem; color: #64748b; margin-top: 0; margin-bottom: 16px; line-height: 1.5;">
+                Upload a UTF-8 encoded CSV file containing student enrollment records. Format columns as: <strong>Student Name, Email, Department</strong>.
+            </p>
+            <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 16px; font-family: monospace; font-size: 0.8rem; color: #334155; line-height: 1.5;">
+                Student Name,Email,Department<br>
+                Aarav Patel,aarav.p@campus.edu,Computer Science<br>
+                Diya Sharma,diya.s@campus.edu,Information Technology
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label for="csvFileInput" style="font-weight: 600; font-size: 0.9rem; color: #0f172a; display: block; margin-bottom: 6px;">Select .CSV File *</label>
+                <input type="file" id="csvFileInput" name="file" accept=".csv" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem;">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" onclick="document.getElementById('bulkUploadModal').style.display='none';" class="btn btn-secondary btn-sm">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Upload & Enroll Students</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- COLLEGIATE FOOTER -->
+<footer class="university-footer">
+    <div class="container">
+        <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+            <span>© 2026 Smart Campus University. All rights reserved.</span>
+            <span>Department of Computer Science & Engineering</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+function filterRoster() {
+    const input = document.getElementById('rosterSearchInput');
+    const filter = input.value.toLowerCase();
+    const rows = document.querySelectorAll('#rosterTableBody tr');
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+}
+</script>
+
+</body>
+</html>

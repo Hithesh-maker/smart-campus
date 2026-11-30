@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Student Passes | Smart Campus University</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li><a th:href="@{/}">Home</a></li>
+            <li><a th:href="@{/events}">Events</a></li>
+            <li><a th:href="@{/my-registrations}">Student Passes</a></li>
+            <li><a th:href="@{/verify/certificate}" style="color: #fde047; font-weight: 600;">Verify Certificate</a></li>
+            <li><a th:href="@{/login}">Staff / Coordinator</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span>Student Self-Service Portal</span>
+            <span>•</span>
+            <span>Helpdesk: +91 80 2345 6789</span>
+        </div>
+    </div>
+</div>
+
+<!-- BRAND HEADER BAR -->
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span>University Event Portal</span>
+            </div>
+        </a>
+
+        <div class="header-nav-group">
+            <ul class="main-nav-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/events}">All Events</a></li>
+                <li><a th:href="@{/my-registrations}" class="active">My Tickets</a></li>
+                <li><a th:href="@{/verify/certificate}">Verify Certificate</a></li>
+                <li><a th:href="@{/login}">Faculty / Admin</a></li>
+            </ul>
+
+            <!-- Working Collegiate Header Search (from Photo) -->
+            <form th:action="@{/events}" method="get" class="header-search-form" role="search">
+                <div class="header-search-box">
+                    <svg class="header-search-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        name="keyword"
+                        placeholder="Search events..."
+                        aria-label="Search campus events"
+                        class="header-search-input"
+                        autocomplete="off">
+                </div>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- ANNOUNCEMENT TICKER -->
+<div class="announcement-marquee">
+    <div class="container marquee-content">
+        <span class="marquee-badge">Pass Self-Service:</span>
+        <span>Enter your campus email to look up past or upcoming event tokens, print barcodes, or release unused seats.</span>
+        <span class="marquee-bullet">•</span>
+        <span>Releasing seats early helps classmates on the waitlist attend full-capacity events.</span>
+    </div>
+</div>
+
+<main style="padding: 40px 0 80px 0;">
+    <div class="container">
+
+        <div class="page-header">
+            <div>
+                <h1>Student Event Passes & Bookings</h1>
+                <p>Retrieve, review, and manage your booked campus tickets using your student email.</p>
+            </div>
+            <a th:href="@{/events}" class="btn">
+                Browse Campus Events
+            </a>
+        </div>
+
+        <!-- Alert Notifications -->
+        <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+        <!-- Email Search Card (Staff lookup only; students see their verified account bookings) -->
+        <div class="filter-card" th:if="${canSearchOtherEmails}">
+            <form th:action="@{/my-registrations}" method="get" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                <label for="emailInput" style="font-weight: 750; color: var(--navy); white-space: nowrap;">
+                    Student Email Address:
+                </label>
+                <div class="search-input-field" style="flex: 1; min-width: 280px;">
+                    <svg class="search-field-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    <input
+                        type="email"
+                        id="emailInput"
+                        name="email"
+                        th:value="${email}"
+                        placeholder="Enter student email address to filter passes"
+                        class="search-input-control"
+                        required>
+                </div>
+                <button type="submit" class="btn">
+                    Find Student Passes
+                </button>
+                <a th:if="${searched}" th:href="@{/my-registrations}" class="btn btn-secondary">
+                    Reset to Mine
+                </a>
+            </form>
+        </div>
+
+        <div class="filter-card" th:unless="${canSearchOtherEmails}" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <strong style="color: var(--navy);">Authenticated Student Account:</strong>
+                <span th:text="${email}" style="color: var(--primary); font-weight: 600;">student@campus.edu</span>
+            </div>
+            <a th:href="@{/student/dashboard}" class="btn btn-outline btn-sm">Student Dashboard</a>
+        </div>
+
+        <!-- Initial Guidance State -->
+        <div th:if="${!searched}" class="card empty-state">
+            <h3>Retrieve Your Admission Passes</h3>
+            <p>Enter the email address you used when reserving your tickets to view your tokens, venue details, or release seats.</p>
+        </div>
+
+        <!-- No Records Found State -->
+        <div th:if="${searched and #lists.isEmpty(registrations)}" class="card empty-state">
+            <h3>No Bookings Found</h3>
+            <p>
+                No active or historical reservations found under
+                <strong th:text="${email}">student@campus.edu</strong>.
+            </p>
+            <br>
+            <a th:href="@{/events}" class="btn">Browse Available Events →</a>
+        </div>
+
+        <!-- Registrations Table -->
+        <div th:if="${searched and !#lists.isEmpty(registrations)}" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token #</th>
+                        <th>Event Information</th>
+                        <th>Date & Venue</th>
+                        <th>Attendee Details</th>
+                        <th>Passes</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="reg : ${registrations}">
+                        <td>
+                            <strong th:text="${reg.token != null ? reg.token : ('#SC-' + reg.id)}" style="color: var(--navy); font-family: monospace; font-size: 0.88rem;">#SC-101</strong>
+                        </td>
+
+                        <td>
+                            <div style="font-weight: 750; color: var(--navy);" th:if="${reg.event != null}" th:text="${reg.event.title}">Event Title</div>
+                            <div style="font-weight: 750; color: var(--navy);" th:if="${reg.event == null}" th:text="${'Event #' + reg.eventId}">Event</div>
+                            <span
+                                th:if="${reg.event != null}"
+                                class="badge badge-primary mt-1"
+                                th:text="${reg.event.type}">
+                                Workshop
+                            </span>
+                        </td>
+
+                        <td>
+                            <div th:if="${reg.event != null}">
+                                <div style="font-weight: 650;" th:text="${reg.event.date + ' @ ' + reg.event.time}">2026-10-10 @ 10:00 AM</div>
+                                <small class="text-muted" th:text="${reg.event.venue}">Main Auditorium</small>
+                            </div>
+                            <div th:if="${reg.event == null}">
+                                <small class="text-muted">N/A</small>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div style="font-weight: 650;" th:text="${reg.studentName}">Student Name</div>
+                            <small class="text-muted" th:text="${reg.department}">CSE</small>
+                        </td>
+
+                        <td>
+                            <span class="badge badge-navy" th:text="${reg.tickets + ' Ticket(s)'}">
+                                1 Ticket(s)
+                            </span>
+                        </td>
+
+                        <td>
+                            <span
+                                th:if="${reg.status == null or reg.status == 'CONFIRMED'}"
+                                class="badge badge-success">
+                                ✓ Confirmed
+                            </span>
+                            <span
+                                th:if="${reg.status == 'CHECKED_IN'}"
+                                class="badge badge-primary" style="background: #1e40af;">
+                                🎟 Checked In
+                            </span>
+                            <span
+                                th:if="${reg.status == 'WAITLISTED'}"
+                                class="badge badge-warning" style="background: #b45309; color: #fff;"
+                                th:text="${'⏳ Waitlist #' + (reg.waitlistPosition != null ? reg.waitlistPosition : 1)}">
+                                ⏳ Waitlisted
+                            </span>
+                            <span
+                                th:if="${reg.status == 'CANCELLED'}"
+                                class="badge badge-danger">
+                                Cancelled
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <!-- PDF Ticket Download -->
+                                <a
+                                    th:if="${reg.status == null or reg.status == 'CONFIRMED' or reg.status == 'CHECKED_IN'}"
+                                    th:href="@{/registrations/{id}/pdf(id=${reg.id})}"
+                                    target="_blank"
+                                    class="btn btn-sm"
+                                    style="background: var(--navy); color: #fff; padding: 4px 8px; font-size: 0.76rem;"
+                                    title="Download PDF Ticket">
+                                    📄 PDF Pass
+                                </a>
+
+                                <!-- Printable Conference Badge (Lanyard) -->
+                                <a
+                                    th:if="${reg.status == null or reg.status == 'CONFIRMED' or reg.status == 'CHECKED_IN'}"
+                                    th:href="@{/registrations/{id}/badge(id=${reg.id})}"
+                                    target="_blank"
+                                    class="btn btn-sm"
+                                    style="background: #991b1b; color: #fff; padding: 4px 8px; font-size: 0.76rem;"
+                                    title="Printable Lanyard Conference Badge">
+                                    🏷️ Badge
+                                </a>
+
+                                <!-- Calendar Download -->
+                                <a
+                                    th:if="${reg.event != null and (reg.status == null or reg.status == 'CONFIRMED' or reg.status == 'CHECKED_IN')}"
+                                    th:href="@{/events/{id}/calendar.ics(id=${reg.event.id})}"
+                                    class="btn btn-secondary btn-sm"
+                                    style="padding: 4px 8px; font-size: 0.76rem;"
+                                    title="Add to Calendar (.ICS)">
+                                    📅 .ics
+                                </a>
+
+                                <!-- WhatsApp Share Pass -->
+                                <a
+                                    th:if="${reg.status == null or reg.status == 'CONFIRMED' or reg.status == 'CHECKED_IN'}"
+                                    th:href="@{https://api.whatsapp.com/send(text=${'🎟️ Smart Campus Pass: ' + (reg.event != null ? reg.event.title : 'Event') + ' | Token: ' + reg.token + ' | Venue: ' + (reg.event != null ? reg.event.venue : 'Campus')})}"
+                                    target="_blank"
+                                    class="btn btn-sm"
+                                    style="background: #16a34a; color: #fff; padding: 4px 8px; font-size: 0.76rem;"
+                                    title="Share Pass on WhatsApp">
+                                    💬 WhatsApp
+                                </a>
+
+                                <!-- E-Certificate of Participation -->
+                                <a
+                                    th:if="${reg.canDownloadCertificate()}"
+                                    th:href="@{/registrations/{id}/certificate(id=${reg.id})}"
+                                    target="_blank"
+                                    class="btn btn-sm"
+                                    style="background: #b45309; color: #fff; padding: 4px 8px; font-size: 0.76rem;"
+                                    title="Download Official E-Certificate">
+                                    🎓 Certificate
+                                </a>
+
+                                <!-- Cancellation -->
+                                <form
+                                    th:if="${reg.status == null or reg.status == 'CONFIRMED' or reg.status == 'WAITLISTED'}"
+                                    th:action="@{'/my-registrations/cancel/' + ${reg.id}}"
+                                    method="post"
+                                    style="display: inline;">
+                                    <input type="hidden" name="email" th:value="${email}">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button
+                                        type="submit"
+                                        class="btn btn-secondary btn-sm"
+                                        style="color: var(--danger); border-color: #fecaca; padding: 4px 8px; font-size: 0.76rem;"
+                                        onclick="return confirm('Release this ticket reservation? If someone is on the waitlist, they will be automatically confirmed in your place.');">
+                                        Cancel
+                                    </button>
+                                </form>
+
+                                <span
+                                    th:if="${reg.status == 'CANCELLED'}"
+                                    class="text-muted" style="font-size: 0.82rem;">
+                                    Released
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</main>
+
+<!-- COLLEGIATE FOOTER -->
+<footer class="university-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+                    <div class="brand-logo-badge" style="padding: 6px 10px; font-size: 0.95rem;">EDU</div>
+                    <strong style="color: #ffffff; font-size: 1.1rem;">Smart Campus</strong>
+                </div>
+                <p style="font-size: 0.85rem; line-height: 1.6; margin-bottom: 14px;">
+                    Department of Computer Science & Engineering<br>
+                    Smart Campus University Center, Innovation Block<br>
+                    Bengaluru, Karnataka, India
+                </p>
+                <p style="font-size: 0.82rem; color: #64748b;">
+                    Admissions & Helpdesk: +91 80 2345 6789
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Navigation</h4>
+                <ul class="footer-links">
+                    <li><a th:href="@{/}">Campus Home</a></li>
+                    <li><a th:href="@{/events}">Event Directory</a></li>
+                    <li><a th:href="@{/my-registrations}">My Student Passes</a></li>
+                    <li><a th:href="@{/verify/certificate}">Verify Certificate</a></li>
+                    <li><a th:href="@{/login}">Faculty / Admin Sign In</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Academic Faculties</h4>
+                <ul class="footer-links">
+                    <li><a th:href="@{/events?department=Computer+Science+and+Engineering}">Computer Science & Engg</a></li>
+                    <li><a th:href="@{/events?department=Information+Technology}">Information Technology</a></li>
+                    <li><a th:href="@{/events?department=Electronics+and+Communication+Engineering}">Electronics & Comm</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Student Project Initiative</h4>
+                <p style="font-size: 0.84rem; line-height: 1.6; color: #94a3b8; margin-bottom: 10px;">
+                    Designed and engineered by Computer Science students as part of the Full Stack Development curriculum.
+                </p>
+                <div style="background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 6px; font-size: 0.78rem; color: #cbd5e1;">
+                    🔒 Secured with Spring Security 6 & BCrypt Encryption
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 Smart Campus University. All rights reserved.</span>
+            <span>Academic Management & Event Ticketing Portal</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

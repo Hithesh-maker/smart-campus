@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${event.id == null ? 'Schedule Campus Event | Coordinator Portal' : 'Edit Event | Coordinator Portal'}">Event | Smart Campus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+    <div class="container">
+        <ul class="utility-links">
+            <li>
+                <a th:href="@{/admin/events}">
+                    <span sec:authorize="hasRole('ADMIN')">Administration Hub</span>
+                    <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Coordinator Hub</span>
+                </a>
+            </li>
+            <li><a th:href="@{/}">Public Portal</a></li>
+            <li><a th:href="@{/events}">Directory</a></li>
+        </ul>
+        <div class="utility-quick">
+            <span sec:authorize="hasRole('ADMIN')">Logged in as: <strong>Administrator</strong></span>
+            <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Logged in as: <strong>Department Coordinator</strong> (<span th:text="${lockedDepartment != null ? lockedDepartment : 'Department'}">CSE</span>)</span>
+            <span>•</span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" style="background: none; border: none; color: #f87171; cursor: pointer; font-size: inherit; font-weight: 600; padding: 0;">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- BRAND HEADER BAR -->
+<header class="main-header-bar">
+    <div class="container">
+        <a th:href="@{/admin/events}" class="brand-container">
+            <div class="brand-logo-badge">EDU</div>
+            <div class="brand-text-block">
+                <h1>Smart Campus</h1>
+                <span sec:authorize="hasRole('ADMIN')">Administrator Dashboard</span>
+                <span sec:authorize="hasRole('COORDINATOR') and !hasRole('ADMIN')">Coordinator Portal</span>
+            </div>
+        </a>
+
+        <ul class="main-nav-links">
+            <li><a th:href="@{/admin/events}">Manage Events</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/analytics}">📊 Visual Analytics</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/notifications}">✉️ Outbox</a></li>
+            <li><a th:href="@{/admin/scanner}" style="color: #fde047; font-weight: 700;">★ QR Door Scanner</a></li>
+            <li><a th:href="@{/admin/events/add}" class="active">+ Add New Event</a></li>
+            <li><a th:href="@{/}">View Public Site</a></li>
+            <li>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: #fecaca;">
+                        Sign Out
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</header>
+
+<main style="padding: 40px 0 80px 0;">
+    <div class="container" style="max-width: 820px;">
+
+        <div class="page-header">
+            <div>
+                <h1 th:text="${event.id == null ? 'Schedule New Campus Event' : 'Modify Event Schedule'}">
+                    Schedule New Campus Event
+                </h1>
+                <p>Publish an official workshop, seminar, hackathon, or cultural fest to the university event directory.</p>
+            </div>
+            <a th:href="@{/admin/events}" class="btn btn-secondary">
+                ← Back to Manage Events
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 style="font-size: 1.25rem; color: var(--navy);">Event Configuration Details</h2>
+            </div>
+
+            <div class="card-body">
+
+                <form
+                    th:object="${event}"
+                    th:action="${event.id == null} ? @{/admin/events/save} : @{/admin/events/update/{id}(id=${event.id})}"
+                    method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label for="title">Event Title *</label>
+                        <input
+                            type="text"
+                            id="title"
+                            th:field="*{title}"
+                            placeholder="e.g. National Robotics & Autonomous Systems Expo 2026"
+                            required>
+                        <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="error"></div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description">Event Overview & Academic Abstract *</label>
+                        <textarea
+                            id="description"
+                            th:field="*{description}"
+                            placeholder="Provide a comprehensive description of the event, keynote speakers, agendas, and target student audience..."
+                            style="min-height: 120px;"
+                            required></textarea>
+                        <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="error"></div>
+                    </div>
+
+                    <!-- Department & Event Type -->
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="department">Host Department / Faculty *</label>
+                            <!-- Locked view for Department Coordinators -->
+                            <div th:if="${isCoordinator}">
+                                <input type="text" class="form-control" th:value="${lockedDepartment}" readonly style="background: #f1f5f9; cursor: not-allowed; font-weight: 600; color: var(--navy); border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 6px; width: 100%;" />
+                                <input type="hidden" th:field="*{department}" th:value="${lockedDepartment}" />
+                                <small class="text-muted" style="display: block; margin-top: 4px; font-size: 0.8rem; color: #64748b;">
+                                    🔒 Faculty allocation locked to <strong th:text="${lockedDepartment}"></strong> by collegiate policy.
+                                </small>
+                            </div>
+                            <!-- Unrestricted selection for Super Admin -->
+                            <select id="department" th:field="*{department}" required th:unless="${isCoordinator}">
+                                <option value="">Select organizing faculty</option>
+                                <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
+                                <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="Civil Engineering">Civil Engineering</option>
+                                <option value="Artificial Intelligence and Data Science">Artificial Intelligence and Data Science</option>
+                                <option value="Cultural Committee">Cultural Committee</option>
+                                <option value="Department of Physical Education">Department of Physical Education</option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('department')}" th:errors="*{department}" class="error"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="type">Event Classification *</label>
+                            <select id="type" th:field="*{type}" required>
+                                <option value="">Select session format</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Seminar">Seminar</option>
+                                <option value="Conference">Conference</option>
+                                <option value="Hackathon">Hackathon</option>
+                                <option value="Competition">Competition</option>
+                                <option value="Cultural">Cultural Fest</option>
+                                <option value="Sports">Sports Meet</option>
+                                <option value="Other">Other Academic Activity</option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('type')}" th:errors="*{type}" class="error"></div>
+                        </div>
+                    </div>
+
+                    <!-- Registration Mode & Team Configuration -->
+                    <div class="grid grid-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 20px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="registrationType" style="font-weight: 600;">Enrollment Mode *</label>
+                            <select id="registrationType" th:field="*{registrationType}">
+                                <option value="INDIVIDUAL">Individual Student Enrollment</option>
+                                <option value="TEAM">Team Delegation (2–4 Members)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="minTeamSize" style="font-weight: 600;">Min Team Size</label>
+                            <input type="number" id="minTeamSize" th:field="*{minTeamSize}" min="1" max="10" value="2">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="maxTeamSize" style="font-weight: 600;">Max Team Size</label>
+                            <input type="number" id="maxTeamSize" th:field="*{maxTeamSize}" min="2" max="10" value="4">
+                        </div>
+                    </div>
+
+                    <!-- Date & Time -->
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="date">Calendar Date *</label>
+                            <input
+                                type="date"
+                                id="date"
+                                th:field="*{date}"
+                                required>
+                            <div th:if="${#fields.hasErrors('date')}" th:errors="*{date}" class="error"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="time">Session Time *</label>
+                            <input
+                                type="time"
+                                id="time"
+                                th:field="*{time}"
+                                required>
+                            <div th:if="${#fields.hasErrors('time')}" th:errors="*{time}" class="error"></div>
+                        </div>
+                    </div>
+
+                    <!-- Venue & Capacity -->
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="venue">Campus Venue Location *</label>
+                            <input
+                                type="text"
+                                id="venue"
+                                th:field="*{venue}"
+                                placeholder="e.g. Innovation Hall A / Main Auditorium"
+                                required>
+                            <div th:if="${#fields.hasErrors('venue')}" th:errors="*{venue}" class="error"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="capacity">Total Seating Capacity *</label>
+                            <input
+                                type="number"
+                                id="capacity"
+                                th:field="*{capacity}"
+                                placeholder="e.g. 75"
+                                min="1"
+                                required>
+                            <div th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}" class="error"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing & Admission Fee -->
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="price">Admission Fee (₹ INR)</label>
+                            <input
+                                type="number"
+                                step="1"
+                                min="0"
+                                id="price"
+                                th:field="*{price}"
+                                placeholder="0 (Leave 0 for Free admission)">
+                            <small class="text-muted">Enter 0 for free student admission, or set an amount for paid workshops.</small>
+                        </div>
+
+                        <div class="form-group" style="display: flex; flex-direction: column; justify-content: center;">
+                            <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; margin-top: 20px;">
+                                <input type="checkbox" id="isPaid" th:field="*{isPaid}" style="width: 18px; height: 18px;">
+                                <span style="font-weight: 700; color: var(--navy);">Enable Paid Event Gateway</span>
+                            </label>
+                            <small class="text-muted">Enabling this requires students to clear the campus payment gateway.</small>
+                        </div>
+                    </div>
+
+                    <!-- Speaker & Guest Lecturer Profile (Enterprise Feature) -->
+                    <div style="margin-top: 25px; padding-top: 20px; border-top: 1px dashed #cbd5e1;">
+                        <h3 style="font-size: 1.05rem; color: var(--navy); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                            🎙️ Keynote Speaker / Distinguished Guest Lecturer (Optional)
+                        </h3>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label for="speakerName">Speaker Full Name</label>
+                                <input type="text" id="speakerName" th:field="*{speakerName}" placeholder="e.g. Dr. Jane Doe / Prof. Alan Smith">
+                            </div>
+                            <div class="form-group">
+                                <label for="speakerTitle">Speaker Title / Academic Role</label>
+                                <input type="text" id="speakerTitle" th:field="*{speakerTitle}" placeholder="e.g. Principal AI Research Scientist">
+                            </div>
+                        </div>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label for="speakerCompany">Affiliated Organization / Institution</label>
+                                <input type="text" id="speakerCompany" th:field="*{speakerCompany}" placeholder="e.g. DeepMind / Stanford University">
+                            </div>
+                            <div class="form-group">
+                                <label for="speakerAvatarUrl">Speaker Photo / Avatar URL</label>
+                                <input type="url" id="speakerAvatarUrl" th:field="*{speakerAvatarUrl}" placeholder="https://... (or leave blank for generated avatar)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="speakerBio">Speaker Bio / Achievements</label>
+                            <textarea id="speakerBio" th:field="*{speakerBio}" rows="3" placeholder="Brief biography, research focus, industry experience..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="actions mt-3">
+                        <a th:href="@{/admin/events}" class="btn btn-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn" style="padding: 12px 28px; font-size: 0.98rem;">
+                            Publish Campus Event →
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- COLLEGIATE FOOTER -->
+<footer class="university-footer">
+    <div class="container">
+        <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+            <span>© 2026 Smart Campus University. All rights reserved.</span>
+            <span>Department of Computer Science & Engineering</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
